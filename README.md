@@ -1,3 +1,5 @@
+<p align="right"><a href="README.es.md">Español</a></p>
+
 # File Metadata Inspector
 
 ![Node.js](https://img.shields.io/badge/Node.js-22-0b6bcb?style=for-the-badge&logo=node.js&logoColor=white)
@@ -9,13 +11,47 @@ File Metadata Inspector is a portfolio-focused web application for extracting an
 
 This repository demonstrates UI design, upload validation, backend file handling, PostgreSQL persistence for analysis records, direct metadata-edit downloads, and careful handling of file metadata without turning the project into a file hosting or sharing platform.
 
-## Preview
+## Inspect a sample file
 
-Screenshots can be added here after a public visual pass:
+### 1. Select a local text file
 
-- Desktop upload and result state
-- Mobile upload flow
-- Metadata result cards
+I used a 48-byte UTF-8 text file named `demo.txt` with two lines of fictional content. Open the upload area and choose a file you own.
+
+![File selector before analysis](docs/select.png)
+
+### 2. Compare the result with the source
+
+The result shows `demo.txt`, `48 Bytes`, `text/plain` and `.txt`. Compare the byte count with the original. Accents and line endings can change it. This step used the guest workflow. Account history was outside the test.
+
+![The result cards for demo.txt](docs/result.png)
+
+## Write metadata to a PNG copy
+
+### 1. Inspect the source
+
+Choose a PNG you own and select **Extraer metadata**. The Spanish interface shows the file properties. My test pattern was `patron.png`, an RGB image with 8 bits per channel, 320 × 180 pixels and 2,694 bytes. Your file will have different values.
+
+![Analysis of the sample PNG with its dimensions, file type and size](docs/png-analysis.png)
+
+### 2. Save and check the copy
+
+Fill in **Título**, **Autor**, **Descripción** and **Comentario**. Select **Descargar archivo actualizado**. With ExifTool 13.69 installed on the server, the browser received `patron.metadata.png` (2,943 bytes). The editor returned HTTP 200 with `image/png` and `Cache-Control: no-store`.
+
+![Four sample fields entered in the metadata editor and the download action](docs/png-edit.png)
+
+Open the downloaded file with a metadata reader. With ExifTool you can run the following check from the download folder.
+
+```sh
+exiftool -Title -Author -Description -Comment -ImageWidth -ImageHeight patron.metadata.png
+```
+
+The four fields matched the entries in the screenshot. A separate RGB comparison found all 57,600 pixels unchanged. The original kept its SHA-256 digest and the server's temporary editing directory was empty after the download.
+
+### If editing is unavailable
+
+With the executable missing, analysis still worked. The editor returned HTTP 503 and the browser received no file. Check the server's ExifTool installation or the executable path in `METADATA_EXIFTOOL_BIN` before trying again.
+
+![The red message under the buttons says the editor is unavailable on this server](docs/editor-unavailable.png)
 
 ## Highlights
 
