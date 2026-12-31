@@ -48,7 +48,7 @@ Al repetir la prueba sin el ejecutable, el análisis siguió funcionando. El edi
 
 ## Funciones
 
-- Validación en el navegador y el servidor con un máximo de 1 GB.
+- El navegador y el servidor validan el tamaño. El límite predeterminado es 1 GiB (1.073.741.824 bytes). El servidor permite configurarlo con `METADATA_MAX_FILE_BYTES`.
 - Lectura por flujo de datos, detección del tipo, extensión, tamaño y fecha de análisis.
 - Edición de campos compatibles como título, autor, descripción, derechos, palabras clave y comentarios.
 - Descarga directa desde una copia temporal, sin enlaces públicos ni alojamiento permanente.
@@ -61,7 +61,9 @@ El servidor HTTP de Node.js usa Busboy para leer el archivo y ExifTool para escr
 
 ## Privacidad
 
-El análisis lee una muestra del contenido y descarta los datos del archivo. La base de datos conserva registros de metadatos. Revisa los campos antes de compartir cualquier copia. Los ejemplos de configuración usan marcadores. Mantén los valores privados y los archivos de entorno fuera de Git.
+El análisis lee el archivo por partes y mantiene una muestra en memoria. Para editar, el servidor escribe una copia temporal y solicita que se elimine la carpeta de trabajo al terminar. La base de datos guarda registros de análisis y también puede contener cuentas, sesiones, eventos, detalles de solicitudes y bloqueos administrativos.
+
+Revisa los campos antes de compartir cualquier copia. Los ejemplos de configuración usan marcadores. Mantén los valores privados y los archivos de entorno fuera de Git.
 
 ## Alcance
 

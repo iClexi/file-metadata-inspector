@@ -4,7 +4,7 @@
 
 ![Node.js](https://img.shields.io/badge/Node.js-22-0b6bcb?style=for-the-badge&logo=node.js&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-12365f?style=for-the-badge&logo=postgresql&logoColor=white)
-![Security](https://img.shields.io/badge/Secure%20Uploads-1GB%20Limit-111827?style=for-the-badge)
+![Default file size](https://img.shields.io/badge/File%20size-1%20GiB%20default-111827?style=for-the-badge)
 ![Portfolio](https://img.shields.io/badge/Portfolio-Demo-1877f2?style=for-the-badge)
 
 File Metadata Inspector is a portfolio-focused web application for extracting and editing technical metadata from uploaded files. The interface is intentionally scoped to one task: receive a file, analyze safe technical details, optionally write common metadata fields, and present or return the result without acting as file storage.
@@ -56,8 +56,8 @@ With the executable missing, analysis still worked. The editor returned HTTP 503
 ## Highlights
 
 - File-only metadata extraction flow.
-- Frontend and backend validation for the 1 GB maximum file size.
-- Streamed upload processing so full files are not written to disk.
+- The browser and server check file size. The default limit is 1 GiB (1,073,741,824 bytes). The server can set a different limit with `METADATA_MAX_FILE_BYTES`.
+- Analysis streams the input and keeps a sample in memory for type detection.
 - Direct metadata editing for common fields such as title, author, description, copyright, keywords, and comment.
 - Edited files are returned as direct downloads from a temporary server copy, without public links or permanent storage.
 - Technical metadata view for file name, size, extension, MIME type, analysis date, and type-specific details when detectable.
@@ -79,7 +79,9 @@ With the executable missing, analysis still worked. The editor returned HTTP 503
 
 ## Security Posture
 
-The uploaded file content is streamed, sampled for technical detection, and discarded. The database stores analysis metadata only. Sensitive runtime values are intentionally omitted from the repository and should live in environment-specific secret stores.
+Analysis discards the sampled content after processing. Editing writes a temporary copy on the server and requests removal of the working directory when finished. In addition to analysis records, the database can hold accounts, sessions, events, request details and administrative blocks.
+
+Sensitive runtime values are intentionally omitted from the repository and should live in environment-specific secret stores.
 
 Configuration examples use placeholders only. Real credentials, private IPs, internal URLs, API keys, authentication secrets, and `.env` files are not part of this project.
 
