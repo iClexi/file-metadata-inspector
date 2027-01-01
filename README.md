@@ -2,14 +2,7 @@
 
 # File Metadata Inspector
 
-![Node.js](https://img.shields.io/badge/Node.js-22-0b6bcb?style=for-the-badge&logo=node.js&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-12365f?style=for-the-badge&logo=postgresql&logoColor=white)
-![Default file size](https://img.shields.io/badge/File%20size-1%20GiB%20default-111827?style=for-the-badge)
-![Portfolio](https://img.shields.io/badge/Portfolio-Demo-1877f2?style=for-the-badge)
-
-File Metadata Inspector is a portfolio-focused web application for extracting and editing technical metadata from uploaded files. The interface is intentionally scoped to one task: receive a file, analyze safe technical details, optionally write common metadata fields, and present or return the result without acting as file storage.
-
-This repository demonstrates UI design, upload validation, backend file handling, PostgreSQL persistence for analysis records, direct metadata-edit downloads, and careful handling of file metadata without turning the project into a file hosting or sharing platform.
+What changes when you edit image metadata? I tested analysis with a text file and editing with a sample PNG. I checked the written fields, the pixels and the original file separately.
 
 ## Inspect a sample file
 
@@ -53,38 +46,36 @@ With the executable missing, analysis still worked. The editor returned HTTP 503
 
 ![The red message under the buttons says the editor is unavailable on this server](docs/editor-unavailable.png)
 
-## Highlights
+## What changed in the test
 
-- File-only metadata extraction flow.
-- The browser and server check file size. The default limit is 1 GiB (1,073,741,824 bytes). The server can set a different limit with `METADATA_MAX_FILE_BYTES`.
-- Analysis streams the input and keeps a sample in memory for type detection.
-- Direct metadata editing for common fields such as title, author, description, copyright, keywords, and comment.
-- Edited files are returned as direct downloads from a temporary server copy, without public links or permanent storage.
-- Technical metadata view for file name, size, extension, MIME type, analysis date, and type-specific details when detectable.
-- Optional account sessions with HttpOnly cookies, active-device review, and session revocation.
-- No public download links, shared URLs, or file hosting behavior.
-- PostgreSQL schema focused on metadata analysis records, user sessions, and account-owned analysis history, not stored file contents.
-- Responsive dark blue interface with rounded panels, clear status states, and mobile-friendly layouts.
+| File or test | What I verified |
+| --- | --- |
+| `demo.txt` | 48 bytes, identified as `text/plain`. |
+| `patron.png` | 2,694 bytes, 320 × 180 pixels and the same SHA-256 digest after editing the copy. |
+| `patron.metadata.png` | 2,943 bytes, four verified fields and all 57,600 RGB pixels unchanged. |
+| Without ExifTool | Analysis worked. Editing returned HTTP 503 and downloaded no copy. |
+
+The copy grew by **249 bytes**. To check whether the image itself had changed, I compared the RGB values after decoding both files. File size alone could not answer that question.
+
+## Features
+
+- The browser and server check file size. The default limit is 1 GiB (1,073,741,824 bytes). Set `METADATA_MAX_FILE_BYTES` to change it.
+- Analysis reports the name, extension, MIME type, size, analysis date and any detectable format-specific properties.
+- Depending on the format, you can edit fields such as title, author, description, copyright, keywords and comments. You download the copy directly without a public link.
+- Optional accounts add analysis history, active device review and session revocation. The interface adapts to mobile screens.
 
 ## Technology
 
-- Node.js native HTTP server
-- Busboy for streaming multipart file uploads
-- ExifTool for writing supported metadata fields
-- PostgreSQL for metadata analysis records
-- PBKDF2 password hashing and database-backed session tokens
-- Anime.js for focused interface motion and file-selection feedback
-- HTML, CSS, and JavaScript frontend
-- Apache reverse proxy and systemd deployment files included as sanitized examples
+The [HTTP server](server.js) requires Node.js 22 or later. It uses Busboy for streaming uploads and ExifTool to write supported fields. The [PostgreSQL schema](sql/schema.sql) stores analysis and account records. The application uses PBKDF2 for passwords and `HttpOnly` cookies for sessions.
 
-## Security Posture
+The [interface](public/app.js) uses HTML, CSS, JavaScript and Anime.js. The repository includes templates for [Apache](deploy/008-metadata.conf) and [systemd](deploy/metadata.service). Adapt these to your environment before use.
 
-Analysis discards the sampled content after processing. Editing writes a temporary copy on the server and requests removal of the working directory when finished. In addition to analysis records, the database can hold accounts, sessions, events, request details and administrative blocks.
+## Privacy
 
-Sensitive runtime values are intentionally omitted from the repository and should live in environment-specific secret stores.
+Analysis keeps a sample in memory and discards it after processing. Editing writes a temporary copy on the server and requests removal of the working directory when finished. The database can also hold accounts, sessions, events, request details and administrative blocks.
 
-Configuration examples use placeholders only. Real credentials, private IPs, internal URLs, API keys, authentication secrets, and `.env` files are not part of this project.
+Review the metadata before sharing a copy. The configuration examples use placeholders. Keep private values and environment files out of Git.
 
-## Portfolio Note
+## Scope
 
-This repository is presented as a professional development sample. It is meant to show implementation quality, design direction, validation, and secure file-handling decisions. Private deployment details and production-specific configuration have been omitted by design.
+I used my own test files and sample data to check selection, validation and download behavior. The tests did not cover user accounts or the private deployment.
